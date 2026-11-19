@@ -9,9 +9,20 @@ declare module '@970design/vue-video-stream' {
     muted?: boolean
     loop?: boolean
     playScrolledIntoView?: boolean
-    hlsConfig?: Record<string, unknown>
   }
 
-  const VueVideoStream: DefineComponent<VideoStreamProps>
+  interface VueVideoStreamProps {
+    video: VideoStreamProps
+    /** Passed through to the underlying hls.js instance, e.g. `{ maxBufferLength: 10 }` */
+    hlsConfig?: Record<string, unknown>
+    /**
+     * Defer fetching the stream until the video is within `rootMargin` of the viewport,
+     * and pause playback / stop segment loading again once it scrolls back out. Defaults to `true`.
+     * Set to `false` for above-the-fold video that should start loading immediately on mount.
+     */
+    lazy?: boolean
+  }
+
+  const VueVideoStream: DefineComponent<VueVideoStreamProps>
   export default VueVideoStream
 }

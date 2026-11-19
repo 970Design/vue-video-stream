@@ -8,6 +8,7 @@ Vue Video Stream is a [Vue](https://vuejs.org/) 3 component that provides HLS (H
 - Fallback for native HLS support (Safari)
 - Configurable video controls
 - Thumbnail support
+- Lazy loading: streams only start fetching once the video is near the viewport, and pause playback / stop buffering again once scrolled out of view
 - Auto-cleanup on component unmount
 
 ## Installation
@@ -45,6 +46,27 @@ npm install @970design/vue-video-stream
 | autoplay   | String   | Enable autoplay ('0' or '1')         | '0'/'1'   |
 | controls   | String   | Show video controls ('0' or '1')      | '0'/'1'   |
 | loop       | String   | Enable video loop ('0' or '1')        | '0'/'1'   |
+| play_scrolled_into_view | String | Force muted and only play while scrolled into view (pauses when scrolled out, resumes on re-entry) ('0' or '1') | '0'/'1' |
+
+These are passed as a single `video` object prop.
+
+### lazy
+
+By default, the stream doesn't start fetching until the video is within ~200px of the
+viewport, and playback pauses / segment loading stops again once it scrolls back out
+(resuming on re-entry). This keeps on-screen video from competing for bandwidth with
+off-screen video, which otherwise forces hls.js's bandwidth estimator to split
+throughput across every player and settle on a low-quality rendition for all of them.
+
+Pass `:lazy="false"` to opt a video out of this and have it start loading immediately
+on mount — useful for above-the-fold video, such as a hero.
+
+```vue
+<VueVideoStream
+  :video="video"
+  :lazy="false"
+/>
+```
 
 ### hls-config
 
