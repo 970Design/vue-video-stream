@@ -8,6 +8,8 @@ Vue Video Stream is a [Vue](https://vuejs.org/) 3 component that provides HLS (H
 - Fallback for native HLS support (Safari)
 - Configurable video controls
 - Thumbnail support
+- Cloudflare Stream captions load in the background and are reachable via the native captions
+  menu whenever `controls` is enabled
 - Lazy loading: streams only start fetching once the video is near the viewport, and pause playback / stop buffering again once scrolled out of view
 - Auto-cleanup on component unmount
 
@@ -87,6 +89,52 @@ buffer and a low starting rendition so it doesn't compete with the rest of the p
   }"
 />
 ```
+
+### Captions
+
+Cloudflare Stream captions (generated via its AI speech-to-text, or manually uploaded)
+always load their cue data in the background, regardless of `controls` or `muted` —
+they're never shown by default. The only way a viewer can turn them on is the native
+captions menu, which only exists when `controls` is enabled. A video with `controls`
+off has no way to show captions at all; that's intentional, not a limitation to work
+around.
+
+Note that captions are a visual aid for deaf/hard-of-hearing viewers and muted/silent
+playback — they aren't announced by screen readers. A text transcript is the correct
+mechanism for blind/screen-reader users; see the `transcript-update` event below.
+
+### transcript-update event
+
+Emits the caption track's cues whenever they change, as a plain array of
+`{ text, startTime, endTime }` objects — the basis for rendering a real, readable text
+transcript (the correct accessibility mechanism for blind/screen-reader users, since
+captions themselves are a visual-only aid). Fires once cue data has loaded, independent
+of `controls`/`muted`, and whether or not captions are ever visually shown.
+
+Pair it with the companion `VideoTranscript` component, which renders the cues as a
+`.sr-only` (visually hidden, screen-reader-only) transcript block. It's kept as a
+separate component — rather than built into `VueVideoStream` itself — because
+`VueVideoStream`'s template must stay a single root `<video>` element; assumes a
+site-wide `sr-only` utility class is already defined.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import VueVideoStream, { VideoTranscript } from '@970design/vue-video-stream';
+const transcript = ref([]);
+</script>
+
+<template>
+  <VueVideoStream
+    :video="video"
+    @transcript-update="transcript = $event"
+  />
+
+  <VideoTranscript :cues="transcript" />
+</template>
+```
+
+Pass a `heading` prop to override the default `"Video Transcript"` heading text.
 
 ## Integrations
 

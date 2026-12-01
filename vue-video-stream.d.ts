@@ -23,6 +23,21 @@ declare module '@970design/vue-video-stream' {
     lazy?: boolean
   }
 
+  interface TranscriptCue {
+    text: string
+    startTime: number
+    endTime: number
+  }
+
+  interface VideoTranscriptProps {
+    /** Cues from VueVideoStream's `transcript-update` event. */
+    cues?: TranscriptCue[]
+    /** Heading rendered above the transcript text. Defaults to `'Video Transcript'`. */
+    heading?: string
+  }
+
   const VueVideoStream: DefineComponent<VueVideoStreamProps>
+  const VideoTranscript: DefineComponent<VideoTranscriptProps>
   export default VueVideoStream
+  export { VueVideoStream, VideoTranscript }
 }

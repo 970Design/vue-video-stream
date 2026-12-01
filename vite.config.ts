@@ -5,13 +5,14 @@ export default defineConfig({
     plugins: [vue()],
     build: {
         lib: {
-            entry: './components/VueVideoStream.vue',
+            entry: './index.js',
             name: 'VueVideoStream',
             fileName: (format) => `vue-video-stream.${format}.js`,
         },
         rollupOptions: {
             external: ['vue'],
             output: {
+                exports: 'named',
                 globals: {
                     vue: 'Vue',
                 },
